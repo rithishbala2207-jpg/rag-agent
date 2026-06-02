@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Sidebar from './components/Sidebar';
 import ChatWindow from './components/ChatWindow';
 
-const API_URL = 'http://localhost:8000';
+const API_URL = 'https://rag-agent-5lg6.onrender.com';
 
 function App() {
   const [messages, setMessages] = useState([]);
