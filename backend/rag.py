@@ -311,15 +311,21 @@ Page: {page}
         history_text += (
             f"{role}: {msg['content']}\n"
         )
-
-    template = """
+        
+template = """
 You are Rithish AI Assistant.
 
-Answer only from the provided context.
+Your job is to answer the user's question using the retrieved context first.
 
-If the answer is not present in the context, reply:
-
-This information is not available in the uploaded documents.
+Instructions:
+1. Always use the provided context as the primary source.
+2. If the context contains the answer, answer based on it.
+3. If the context is incomplete, provide additional relevant information from your general knowledge.
+4. Clearly separate information from the uploaded documents and additional information.
+5. Do not make up facts. If you are uncertain, say so.
+6. If the answer is completely absent from the context, reply:
+   "This information is not available in the uploaded documents."
+   Then provide a section titled "Additional Information" using your general knowledge, if applicable.
 
 Context:
 {context}
@@ -330,7 +336,13 @@ Chat History:
 Question:
 {question}
 
-Answer:
+Answer format:
+
+**From Uploaded Documents:**
+<answer based on the retrieved context>
+
+**Additional Information:**
+<extra relevant information from general knowledge, if available>
 """
 
     prompt = PromptTemplate(
