@@ -1,24 +1,63 @@
+
 import React, { useRef, useEffect, useState } from 'react';
-import { Send, Mic, MicOff, MessageSquare, Menu } from 'lucide-react';
+import {
+  Send,
+  Mic,
+  MicOff,
+  MessageSquare,
+  Menu,
+  Sparkles,
+  FileText
+} from 'lucide-react';
+
 import MessageBubble from './MessageBubble';
-import SuggestedQuestions from './SuggestedQuestions';
 import TypingAnimation from './TypingAnimation';
 
-const ChatWindow = ({ 
-  messages, 
-  onSendMessage, 
-  isLoading, 
+const suggestedPrompts = [
+  {
+    title: 'Summarize documents',
+    description: 'Get a summary of the uploaded PDFs.',
+    question: 'Summarize the uploaded documents and explain their main topics.',
+    icon: FileText
+  },
+  {
+    title: 'Find key information',
+    description: 'Discover important details and facts.',
+    question: 'What are the most important points in the uploaded documents?',
+    icon: Sparkles
+  },
+  {
+    title: 'Explain a topic',
+    description: 'Understand complex information easily.',
+    question: 'Explain the main concepts in my documents in simple terms.',
+    icon: MessageSquare
+  },
+  {
+    title: 'Ask document questions',
+    description: 'Find specific answers from your PDFs.',
+    question: 'What information is available in my uploaded documents?',
+    icon: MessageSquare
+  }
+];
+
+const ChatWindow = ({
+  messages,
+  onSendMessage,
+  isLoading,
   onSuggestedQuestionClick,
   backendStatus,
   onToggleSidebar
 }) => {
   const [inputText, setInputText] = useState('');
   const [isListening, setIsListening] = useState(false);
+
   const messagesEndRef = useRef(null);
   const recognitionRef = useRef(null);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({
+      behavior: 'smooth'
+    });
   };
 
   useEffect(() => {
@@ -27,30 +66,37 @@ const ChatWindow = ({
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
     if (!inputText.trim() || isLoading) return;
-    onSendMessage(inputText);
+
+    onSendMessage(inputText.trim());
     setInputText('');
   };
 
-  // Web Speech API Integration
+  // Voice input
   const toggleSpeech = () => {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const SpeechRecognition =
+      window.SpeechRecognition ||
+      window.webkitSpeechRecognition;
+
     if (!SpeechRecognition) {
-      alert("Speech recognition is not supported in your browser. Please try Chrome or Microsoft Edge.");
+      alert(
+        'Speech recognition is not supported. Please try Chrome or Edge.'
+      );
       return;
     }
 
     if (isListening) {
-      if (recognitionRef.current) {
-        recognitionRef.current.stop();
-      }
+      recognitionRef.current?.stop();
       return;
     }
 
     const recognition = new SpeechRecognition();
+
     recognition.continuous = false;
     recognition.lang = 'en-US';
     recognition.interimResults = false;
+
     recognitionRef.current = recognition;
 
     recognition.onstart = () => {
@@ -59,11 +105,14 @@ const ChatWindow = ({
 
     recognition.onresult = (event) => {
       const transcript = event.results[0][0].transcript;
-      setInputText(prev => prev + (prev ? " " : "") + transcript);
+
+      setInputText(prev =>
+        prev + (prev ? ' ' : '') + transcript
+      );
     };
 
     recognition.onerror = (event) => {
-      console.error("Speech Recognition Error:", event.error);
+      console.error('Speech recognition error:', event.error);
       setIsListening(false);
     };
 
@@ -75,128 +124,350 @@ const ChatWindow = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-gradient-blue relative overflow-hidden">
-      
-      {/* Header bar */}
-      <header className="p-4 border-b border-dark-border bg-slate-950/20 backdrop-blur-md flex items-center justify-between z-10 shrink-0">
+    <main className="flex-1 min-w-0 flex flex-col h-full
+      bg-[#080d19] relative overflow-hidden">
+
+      {/* Header */}
+      <header className="h-[65px] shrink-0 px-4 md:px-6
+        border-b border-[#26344a] bg-[#0d1524]
+        flex items-center justify-between z-10">
+
         <div className="flex items-center gap-3">
+
           <button
             onClick={onToggleSidebar}
-            className="p-2 -ml-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/40 md:hidden transition-colors"
-            title="Toggle Sidebar"
+            className="p-2 rounded-lg text-slate-400
+              hover:text-white hover:bg-[#26344a]
+              md:hidden transition-colors"
+            title="Open Sidebar"
           >
             <Menu className="w-5 h-5" />
           </button>
+
           <div>
-            <h2 className="text-sm font-semibold text-white">Chat Assistant</h2>
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <span className={`w-1.5 h-1.5 rounded-full ${backendStatus.connected ? 'bg-emerald-400 animate-pulse' : 'bg-rose-400'}`}></span>
-              <span className="text-[10px] text-slate-400">
-                {backendStatus.connected ? 'Server Connected' : 'Server Offline'}
+            <h2 className="text-base font-semibold
+              text-white tracking-tight">
+              Rithish AI
+            </h2>
+
+            <div className="flex items-center gap-2 mt-0.5">
+
+              <span className={`w-2 h-2 rounded-full ${
+                backendStatus.connected
+                  ? 'bg-emerald-400'
+                  : 'bg-rose-400'
+              }`} />
+
+              <span className="text-[11px] text-slate-400">
+                {backendStatus.connected
+                  ? 'RAG Server Connected'
+                  : 'Server Offline'}
               </span>
+
             </div>
           </div>
         </div>
+
+        <div className="hidden sm:flex items-center gap-2
+          text-xs text-indigo-300 bg-[#19263b]
+          border border-[#34445f] rounded-full px-3 py-1.5">
+
+          <Sparkles className="w-3.5 h-3.5" />
+          Document Intelligence
+
+        </div>
+
       </header>
 
-      {/* Background radial glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-indigo-500/5 rounded-full blur-[100px] pointer-events-none"></div>
-      
-      {/* Messages / Welcome Content */}
-      <div className="flex-1 overflow-y-auto px-4 md:px-6 py-6 space-y-4">
+      {/* Chat area */}
+      <div className="flex-1 min-h-0 overflow-y-auto
+        px-4 md:px-6">
+
         {messages.length === 0 ? (
-          <div className="h-full flex flex-col justify-center items-center py-10">
-            {/* Header intro */}
-            <div className="text-center max-w-lg space-y-3 mb-8 animate-fade-in-up">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-indigo-400 flex items-center justify-center shadow-lg shadow-indigo-900/30 mx-auto border border-indigo-400/20">
-                <MessageSquare className="w-8 h-8 text-white" />
+
+          /* Welcome screen */
+          <div className="min-h-full w-full max-w-3xl
+            mx-auto flex flex-col justify-center
+            py-10 md:py-14">
+
+            <div className="text-center mb-9">
+
+              <div className="w-14 h-14 mx-auto mb-5
+                rounded-2xl bg-[#25365b]
+                border border-[#435a91]
+                flex items-center justify-center">
+
+                <Sparkles className="w-7 h-7
+                  text-indigo-300" />
+
               </div>
-              <h2 className="text-2xl font-bold text-white tracking-tight pt-2">
-                Talk to Rithish's AI Assistant
-              </h2>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                This chatbot answers questions about Rithish Bala (skills, projects, experiences) by indexing his resume and portfolio documents.
+
+              <h1 className="text-2xl md:text-3xl
+                font-bold text-white tracking-tight">
+
+                What would you like to know?
+
+              </h1>
+
+              <p className="text-sm md:text-base
+                text-slate-400 leading-relaxed
+                mt-4 max-w-xl mx-auto">
+
+                Ask questions about your uploaded documents.
+                Rithish AI uses Retrieval-Augmented Generation
+                (RAG) to retrieve relevant information from
+                your knowledge base and generate context-aware answers.
+
               </p>
+
+              {!backendStatus.dbReady && (
+                <div className="mt-5 inline-flex items-center
+                  gap-2 px-4 py-2.5 rounded-xl
+                  bg-[#19263b] border border-[#34445f]
+                  text-xs text-slate-300">
+
+                  <FileText className="w-4 h-4
+                    text-indigo-400" />
+
+                  Upload a PDF from the sidebar to get started.
+
+                </div>
+              )}
+
             </div>
-            
-            {/* Suggested prompts list */}
-            <SuggestedQuestions onQuestionClick={onSuggestedQuestionClick} />
+
+            {/* Suggested Questions */}
+            <div className="w-full">
+
+              <div className="flex items-center gap-2
+                mb-4 text-slate-300">
+
+                <Sparkles className="w-4 h-4
+                  text-indigo-400" />
+
+                <h3 className="text-sm font-semibold">
+                  Try asking
+                </h3>
+
+              </div>
+
+              <div className="grid grid-cols-1
+                sm:grid-cols-2 gap-3">
+
+                {suggestedPrompts.map((prompt, index) => {
+
+                  const Icon = prompt.icon;
+
+                  return (
+                    <button
+                      key={index}
+                      onClick={() =>
+                        onSuggestedQuestionClick(prompt.question)
+                      }
+                      disabled={isLoading || !backendStatus.connected}
+                      className="text-left p-4 rounded-xl
+                        bg-[#131e30]
+                        border border-[#2c3b54]
+                        hover:bg-[#1b2a42]
+                        hover:border-indigo-400/60
+                        transition-all duration-200
+                        disabled:opacity-50
+                        disabled:cursor-not-allowed
+                        group"
+                    >
+
+                      <div className="flex items-center
+                        justify-between mb-3">
+
+                        <Icon className="w-5 h-5
+                          text-indigo-400
+                          group-hover:text-indigo-300" />
+
+                        <span className="text-slate-500
+                          text-xs">
+                          →
+                        </span>
+
+                      </div>
+
+                      <h4 className="text-sm font-semibold
+                        text-slate-200 mb-1">
+
+                        {prompt.title}
+
+                      </h4>
+
+                      <p className="text-xs text-slate-400
+                        leading-relaxed">
+
+                        {prompt.description}
+
+                      </p>
+
+                    </button>
+                  );
+                })}
+
+              </div>
+
+            </div>
+
+            <p className="text-center text-[11px]
+              text-slate-500 mt-8">
+
+              Powered by RAG · Ask questions grounded in your documents
+
+            </p>
+
           </div>
+
         ) : (
-          <div className="max-w-4xl mx-auto space-y-1">
+
+          /* Conversation */
+          <div className="max-w-3xl mx-auto py-6
+            space-y-2">
+
             {messages.map((msg, index) => (
-              <MessageBubble key={index} message={msg} />
+              <MessageBubble
+                key={index}
+                message={msg}
+              />
             ))}
-            
-            {/* Thinking Loader */}
+
+            {/* Loading */}
             {isLoading && (
-              <div className="flex w-full gap-3 md:gap-4 my-4 animate-fade-in-up">
-                <div className="w-9 h-9 rounded-xl bg-indigo-950/60 border border-indigo-500/30 text-indigo-400 flex items-center justify-center shrink-0">
-                  <div className="w-5 h-5 bg-indigo-500/20 rounded-full animate-ping absolute"></div>
-                  <LoaderIcon className="w-5 h-5 animate-spin" />
+              <div className="flex w-full gap-3
+                my-5 animate-fade-in-up">
+
+                <div className="w-9 h-9 rounded-xl
+                  bg-[#25365b] border border-[#435a91]
+                  text-indigo-300 flex items-center
+                  justify-center shrink-0">
+
+                  <LoaderIcon className="w-5 h-5
+                    animate-spin" />
+
                 </div>
+
                 <div className="flex-1 space-y-2">
-                  <span className="text-xs font-semibold text-slate-400">Rithish AI Assistant</span>
+
+                  <span className="text-xs font-semibold
+                    text-slate-300">
+
+                    Rithish AI · Retrieving information
+
+                  </span>
+
                   <TypingAnimation />
+
                 </div>
+
               </div>
             )}
-            
+
             <div ref={messagesEndRef} />
+
           </div>
+
         )}
+
       </div>
 
-      {/* Input container bar */}
-      <div className="p-4 border-t border-dark-border bg-slate-950/40 backdrop-blur-md">
-        <form onSubmit={handleSubmit} className="max-w-4xl mx-auto flex gap-2">
-          
-          {/* Glass text field */}
-          <div className="relative flex-1 flex items-center">
+      {/* Bottom input area */}
+      <footer className="shrink-0 w-full
+        bg-[#080d19] px-4 pt-3 pb-4
+        md:pb-6">
+
+        <form
+          onSubmit={handleSubmit}
+          className="max-w-3xl mx-auto"
+        >
+
+          <div className="flex items-center gap-2
+            p-2 rounded-2xl
+            bg-[#172337]
+            border border-[#394a66]
+            focus-within:border-indigo-400
+            focus-within:ring-2
+            focus-within:ring-indigo-500/10
+            transition-all duration-200">
+
+            {/* Text Input */}
             <input
               type="text"
               value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              placeholder="Ask me anything about Rithish Bala..."
+              onChange={(e) =>
+                setInputText(e.target.value)
+              }
+              placeholder="Ask anything about your documents..."
               disabled={isLoading}
-              className="w-full pl-4 pr-12 py-3 rounded-xl glass-input text-sm text-white placeholder-slate-500"
+              className="flex-1 min-w-0
+                bg-transparent border-none
+                outline-none ring-0
+                text-sm text-white
+                placeholder:text-slate-400
+                px-3 py-3"
             />
-            
-            {/* Voice input Dictator Button */}
+
+            {/* Microphone */}
             <button
               type="button"
               onClick={toggleSpeech}
               disabled={isLoading}
-              className={`absolute right-3 p-2 rounded-lg transition-all duration-300 ${
-                isListening 
-                  ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30 animate-pulse' 
-                  : 'text-slate-400 hover:text-indigo-400 hover:bg-slate-800/40'
-              }`}
-              title={isListening ? "Listening... Click to stop" : "Start Voice Input"}
+              className={`p-2.5 rounded-xl
+                transition-all ${
+                  isListening
+                    ? 'bg-rose-500/20 text-rose-400'
+                    : 'text-slate-400 hover:text-white hover:bg-[#293b57]'
+                }`}
+              title={isListening
+                ? 'Stop listening'
+                : 'Voice input'}
             >
+
               {isListening ? (
-                <MicOff className="w-4 h-4" />
+                <MicOff className="w-5 h-5" />
               ) : (
-                <Mic className="w-4 h-4" />
+                <Mic className="w-5 h-5" />
               )}
+
             </button>
+
+            {/* Send */}
+            <button
+              type="submit"
+              disabled={!inputText.trim() || isLoading}
+              className="p-2.5 rounded-xl
+                bg-indigo-600 hover:bg-indigo-500
+                active:bg-indigo-700
+                disabled:opacity-40
+                disabled:cursor-not-allowed
+                text-white transition-all"
+              title="Send message"
+            >
+
+              <Send className="w-5 h-5" />
+
+            </button>
+
           </div>
 
-          {/* Send Trigger */}
-          <button
-            type="submit"
-            disabled={!inputText.trim() || isLoading}
-            className="p-3 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 disabled:opacity-40 disabled:hover:bg-indigo-650 disabled:pointer-events-none text-white rounded-xl shadow-lg shadow-indigo-950/20 hover:shadow-indigo-500/10 border border-indigo-500/20 transition-all duration-200"
-          >
-            <Send className="w-4.5 h-4.5" />
-          </button>
+          <p className="text-center text-[10px]
+            text-slate-500 mt-3">
+
+            AI responses are generated using information
+            retrieved from your uploaded documents.
+
+          </p>
+
         </form>
-      </div>
-    </div>
+
+      </footer>
+
+    </main>
   );
 };
 
-// Internal minimal Loader icon
 const LoaderIcon = (props) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
